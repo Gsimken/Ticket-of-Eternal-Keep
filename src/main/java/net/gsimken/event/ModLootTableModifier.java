@@ -49,7 +49,7 @@ public class ModLootTableModifier {
 
     private static void addConfiguredTicketPool(net.minecraft.world.level.storage.loot.LootTable.Builder tableBuilder, Float probability) {
         if (probability != null && probability > 0.0f) {
-            tableBuilder.pool(addTicketToPool(probability).build());
+            tableBuilder.withPool(addTicketToPool(probability));
         }
     }
 

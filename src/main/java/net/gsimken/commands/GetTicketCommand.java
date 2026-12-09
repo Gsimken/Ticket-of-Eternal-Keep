@@ -30,7 +30,7 @@ public class GetTicketCommand {
         dispatcher.register(Commands.literal("toek")
                 .then(ticketGiveCommand("give"))
                 .then(Commands.literal("reload")
-                        .requires(GetTicketCommand::canReload)
+                        .requires(PermissionPredicates.require(RELOAD_PERMISSION, PermissionLevel.GAMEMASTERS))
                         .executes(context -> reloadConfig(context.getSource())))
                 .then(configCommand()));
 
@@ -39,26 +39,10 @@ public class GetTicketCommand {
 
     private static LiteralArgumentBuilder<CommandSourceStack> ticketGiveCommand(String commandName) {
         return Commands.literal(commandName)
-                .requires(GetTicketCommand::canGiveTicket)
+                .requires(PermissionPredicates.require(GIVE_PERMISSION, PermissionLevel.GAMEMASTERS))
                 .executes(context -> giveTickets(context.getSource(), List.of(context.getSource().getPlayerOrException())))
                 .then(Commands.argument("players", EntityArgument.players())
                         .executes(context -> giveTickets(context.getSource(), EntityArgument.getPlayers(context, "players"))));
-    }
-
-    private static boolean canGiveTicket(CommandSourceStack source) {
-        return hasPermission(source, GIVE_PERMISSION);
-    }
-
-    private static boolean canReload(CommandSourceStack source) {
-        return hasPermission(source, RELOAD_PERMISSION);
-    }
-
-    private static boolean canConfigure(CommandSourceStack source) {
-        return hasPermission(source, CONFIG_PERMISSION);
-    }
-
-    private static boolean hasPermission(CommandSourceStack source, PermissionNode<Boolean> permission) {
-        return PermissionPredicates.require(permission, PermissionLevel.GAMEMASTERS).test(source);
     }
 
     private static int giveTickets(CommandSourceStack source, Collection<ServerPlayer> players) {
@@ -88,7 +72,7 @@ public class GetTicketCommand {
 
     private static LiteralArgumentBuilder<CommandSourceStack> configCommand() {
         return Commands.literal("config")
-                .requires(GetTicketCommand::canConfigure)
+                .requires(PermissionPredicates.require(CONFIG_PERMISSION, PermissionLevel.GAMEMASTERS))
                 .then(Commands.literal("name")
                         .then(Commands.argument("name", StringArgumentType.greedyString())
                                 .executes(context -> setTicketName(
