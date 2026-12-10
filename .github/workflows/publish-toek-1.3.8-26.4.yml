@@ -39,7 +39,11 @@ jobs:
           fi
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq '.object.sha')" = "$RELEASE_COMMIT"
       - name: Dispatch Modrinth publishing
-        run: gh workflow run publish-modrinth.yml --ref "$RELEASE_TAG"
+        run: |
+          gh workflow enable publish-modrinth.yml --repo "$GITHUB_REPOSITORY"
+          gh workflow run publish-modrinth.yml --repo "$GITHUB_REPOSITORY" --ref "$RELEASE_TAG"
       - name: Dispatch CurseForge publishing
         if: ${{ !cancelled() && steps.release.outcome == 'success' }}
-        run: gh workflow run publish-curseforge.yml --ref "$RELEASE_TAG"
+        run: |
+          gh workflow enable publish-curseforge.yml --repo "$GITHUB_REPOSITORY"
+          gh workflow run publish-curseforge.yml --repo "$GITHUB_REPOSITORY" --ref "$RELEASE_TAG"
