@@ -1,0 +1,45 @@
+name: Publish TOEK 1.3.8-26.4
+
+on:
+  push:
+    branches: ['codex/publish-toek-1.3.8-26.4']
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  release:
+    runs-on: ubuntu-22.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: 1.3.8-26.4
+      RELEASE_COMMIT: 5dbbaa31804d8de8b51cd564e1eba760fa41c79d
+      BUILD_RUN: '48657619031'
+    steps:
+      - name: Checkout the verified release commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_COMMIT }}
+          persist-credentials: false
+      - name: Verify master and the build
+        run: |
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq '.object.sha')" = "$RELEASE_COMMIT"
+          test "$(gh run view "$BUILD_RUN" --json conclusion --jq '.conclusion')" = success
+      - name: Publish the GitHub release
+        id: release
+        run: |
+          asset_dir="$RUNNER_TEMP/toek-release"
+          mkdir -p "$asset_dir"
+          gh run download "$BUILD_RUN" --name "ToEK-$RELEASE_TAG-mc26.4" --dir "$asset_dir"
+          (cd docs/resource-pack-26.4 && zip -qr "$asset_dir/Ticket_of_Eternal_Keep_Resource_Pack_26.4.zip" .)
+          if ! gh release view "$RELEASE_TAG" --json tagName >/dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" --target "$RELEASE_COMMIT" --title "$RELEASE_TAG" \
+              --notes-file ".github/release-notes/$RELEASE_TAG.md" "$asset_dir"/*
+          fi
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq '.object.sha')" = "$RELEASE_COMMIT"
+      - name: Dispatch Modrinth publishing
+        run: gh workflow run publish-modrinth.yml --ref "$RELEASE_TAG"
+      - name: Dispatch CurseForge publishing
+        if: ${{ !cancelled() && steps.release.outcome == 'success' }}
+        run: gh workflow run publish-curseforge.yml --ref "$RELEASE_TAG"
