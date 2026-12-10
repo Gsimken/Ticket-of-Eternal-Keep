@@ -1,7 +1,6 @@
 package net.gsimken.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.fabricmc.fabric.api.permission.v1.PermissionNode;
 import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
@@ -11,6 +10,7 @@ import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -74,23 +74,23 @@ public class GetTicketCommand {
         return Commands.literal("config")
                 .requires(PermissionPredicates.require(CONFIG_PERMISSION, PermissionLevel.GAMEMASTERS))
                 .then(Commands.literal("name")
-                        .then(Commands.argument("name", StringArgumentType.greedyString())
+                        .then(Commands.argument("name", StringArgument.greedyString())
                                 .executes(context -> setTicketName(
                                         context.getSource(),
-                                        StringArgumentType.getString(context, "name")
+                                        StringArgument.getString(context, "name")
                                 ))))
                 .then(Commands.literal("lore")
                         .then(Commands.literal("set")
-                                .then(Commands.argument("lines", StringArgumentType.greedyString())
+                                .then(Commands.argument("lines", StringArgument.greedyString())
                                         .executes(context -> setTicketLore(
                                                 context.getSource(),
-                                                StringArgumentType.getString(context, "lines")
+                                                StringArgument.getString(context, "lines")
                                         ))))
                         .then(Commands.literal("add")
-                                .then(Commands.argument("line", StringArgumentType.greedyString())
+                                .then(Commands.argument("line", StringArgument.greedyString())
                                         .executes(context -> addTicketLore(
                                                 context.getSource(),
-                                                StringArgumentType.getString(context, "line")
+                                                StringArgument.getString(context, "line")
                                         ))))
                         .then(Commands.literal("clear")
                                 .executes(context -> clearTicketLore(context.getSource()))));
